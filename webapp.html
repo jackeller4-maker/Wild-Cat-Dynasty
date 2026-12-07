@@ -54,7 +54,7 @@ button.primary { color: #241419; background: var(--gold); border-color: var(--go
 }
 .coach-reveal p { margin: 0; color: var(--muted); }
 .coach-reveal h3 { margin: .15rem 0 0; font-size: clamp(1.4rem, 5vw, 2rem); }
-#simulate {
+#simulate, #restart-season {
     width: 100%;
     min-height: 60px;
     margin-top: .4rem;
@@ -72,6 +72,7 @@ button.primary { color: #241419; background: var(--gold); border-color: var(--go
 .lineup small { display: block; color: var(--muted); }
 .record { font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1; color: var(--gold); font-weight: 900; }
 #archive, #results { margin-top: 1rem; }
+#restart-season { margin: 0 0 1rem; }
 .season-recap {
     margin-bottom: 1rem;
     padding: 0.75rem 1rem;
@@ -312,6 +313,7 @@ details > div { margin-top: .75rem; }
     </div>
     <section class="panel" id="results" tabindex="-1" hidden>
         <h2>Season results</h2>
+        <button id="restart-season" type="button" class="primary">Start over · New draft</button>
         <section class="season-recap" aria-labelledby="recap-title">
             <h3 id="recap-title">Season recap</h3>
             <p id="recap-players"></p>
@@ -336,7 +338,7 @@ details > div { margin-top: .75rem; }
     <details class="panel" id="archive">
         <summary>Columbia boys varsity stats archive</summary>
         <div>
-            <p class="muted">Historical records and published player stats come from MaxPreps. A dash means a stat was unavailable. MaxPreps has records from 2006–07 onward, with full player tables available for 2024–25, 2025–26, and the first three games of 2026–27. The draft uses one card per athlete. Current varsity players use their 2026–27 averages from the December 6, 2026 MaxPreps update. Other players use their season with the most recorded games. Fictional game stats are marked with an asterisk. Height gives taller lineups a small defensive edge. Heights come from available roster listings and player profiles, which may be from a different varsity season. Unlisted heights use a neutral 6′0″ baseline. Other missing stats use a shared simulation baseline. Players with no listed position are assigned a draft position for gameplay. Generic wing labels qualify for SF and PF, and generic post labels qualify for C. Games and scores in the challenge are simulated.</p>
+            <p class="muted">Historical records and published player stats come from MaxPreps. A dash means a stat was unavailable. MaxPreps has records from 2006–07 onward, with full player tables available for 2024–25, 2025–26, and the first three games of 2026–27. The draft uses one card per athlete. Current varsity players use their 2026–27 averages from the December 6, 2026 MaxPreps update. Other players use their season with the most recorded games. Some draft cards include fictional stats for gameplay. Height gives taller lineups a small defensive edge. Heights come from available roster listings and player profiles, which may be from a different varsity season. Unlisted heights use a neutral 6′0″ baseline. Other missing stats use a shared simulation baseline. Players with no listed position are assigned a draft position for gameplay. Generic wing labels qualify for SF and PF, and generic post labels qualify for C. Games and scores in the challenge are simulated.</p>
             <p><a href="https://www.maxpreps.com/id/nampa/columbia-wildcats/basketball/history/">MaxPreps season history</a> · <a href="https://www.idahosports.com/Schools/SchoolSportInfo.aspx?season=25-26&amp;sid=143&amp;sportid=5">IdahoSports conference standings</a></p>
             <p id="roster-list" class="muted"></p>
             <div class="table-wrap"><table>
@@ -580,10 +582,9 @@ function renderDraft() {
             <h3>${player.name}</h3>
             <p class="muted">${[player.season, player.position || 'Game-assigned position: ' + position.code, formatHeight(player.height), player.stats.GP ? player.stats.GP + ' GP' : Object.keys(player.stats).length ? '' : 'Stats unavailable'].filter(Boolean).join(' · ')}</p>
             <div class="stats">${Object.entries(statNames).map(([key, label]) =>
-                `<span><strong>${player.stats[key] ?? '—'}${player.fictionalStats?.includes(key) ? '*' : ''}</strong>${label}</span>`).join('')}</div>
+                `<span><strong>${player.stats[key] ?? '—'}</strong>${label}</span>`).join('')}</div>
             ${player.note ? `<p>${player.note}</p>` : ''}
-            ${player.fictionalStats ? '<p class="muted">* Fictional game stats</p>' : ''}
-            ${player.source ? `<p><a href="${player.source}">Player source</a>${player.awardSource ? ` · <a href="${player.awardSource}">Conference award</a>` : ''}</p>` : ''}
+            ${player.fictionalStats ? '<p class="muted">Includes fictional game stats.</p>' : ''}
             ${player.stats.GP ? statDetails(player.stats) : ''}
             <button type="button" data-pick="${index}" aria-label="Draft ${player.name}">Draft player</button>
         </article>`).join('');
@@ -662,8 +663,9 @@ function playGame() {
     const defense = average('Reb/G', 2.5) * .85 + average('Blk/G', .25) * 1.3 +
         average('Stl/G', .65) * 1.05 + (hasPost ? 1.5 : 0) + heightAdjustment(draft);
     const noise = () => (Math.random() + Math.random() - 1) * 12;
-    const ours = Math.round(offense - lineupProductionPenalty(draft) + coach.points + noise());
+    let ours = Math.round(offense - lineupProductionPenalty(draft) + coach.points + noise());
     let theirs = Math.round(strength - defense + noise());
+    if (coach.name === 'Dominik Fear' && Math.abs(ours - theirs) <= 4) ours -= 2;
     if (ours === theirs) theirs += Math.random() < .5 ? 1 : -1;
     games.push({ name, ours, theirs });
 }
@@ -740,7 +742,7 @@ $('simulate').addEventListener('click', () => {
         : 'Keep building, Wildcats. A fresh draft is another shot at 20–0.';
     $('season-reveal').showModal();
 });
-$('reset').addEventListener('click', () => {
+function startNewDraft() {
     draft.length = 0;
     games.length = 0;
     schedule = makeSchedule();
@@ -751,7 +753,9 @@ $('reset').addEventListener('click', () => {
     renderDraft();
     renderSeason();
     $('pool').querySelector('button').focus();
-});
+}
+$('reset').addEventListener('click', startNewDraft);
+$('restart-season').addEventListener('click', startNewDraft);
 
 $('roster-list').textContent = 'Draft pool (' + draftPool.size + '): ' +
     [...draftPool.values()].map(player => player.name).sort((a, b) => a.localeCompare(b)).join(', ');

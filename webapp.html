@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildcats Dynasty · 20–0 Challenge</title>
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #141014;
+    --panel: #21191e;
+    --line: #4d3940;
+    --text: #fff4e6;
+    --muted: #ccb8b8;
+    --gold: #ffc369;
+    --red: #f58d91;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: var(--bg); font: 1rem/1.5 system-ui, sans-serif; }
+a { color: var(--gold); text-underline-offset: .2em; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.wrap { width: min(72rem, calc(100% - 2rem)); margin-inline: auto; }
+header {
+    padding: 1.2rem 0 2.6rem;
+    border-bottom: 1px solid var(--line);
+    background: repeating-linear-gradient(112deg, transparent 0 76px, #ffc36918 77px 78px),
+        radial-gradient(ellipse at 85% 0%, #78202d, transparent 72%), #241419;
+}
+header nav { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; margin-bottom: 2rem; }
+header p, .muted { color: var(--muted); }
+h1, h2, h3, p { margin: 0 0 .6rem; }
+h1 { font: 900 clamp(2.7rem, 10vw, 6.5rem)/.9 Impact, "Arial Black", sans-serif; text-transform: uppercase; }
+h1 span { color: var(--gold); }
+h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
+h3 { font-size: 1.1rem; }
+main { padding-block: 1.5rem 3rem; }
+.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.panel { border: 1px solid var(--line); border-radius: .8rem; padding: clamp(1rem, 3vw, 1.5rem); background: var(--panel); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-block: .9rem; }
+.actions label { color: var(--muted); }
+select, button { color: var(--text); border: 1px solid #8a696e; border-radius: .45rem; background: #30242b; padding: .5rem .7rem; }
+button:not(:disabled):hover { border-color: var(--gold); }
+button.primary { color: #241419; background: var(--gold); border-color: var(--gold); font-weight: 800; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .7rem; }
+.card { display: flex; flex-direction: column; padding: .85rem; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: .5rem; background: #181319; }
+.card p { font-size: .88rem; }
+.card details { margin-bottom: .65rem; }
+.card button { align-self: flex-start; margin-top: auto; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-block: .5rem .8rem; font-size: .85rem; color: var(--muted); }
+.stats strong { display: block; font-size: 1.05rem; color: var(--gold); }
+.lineup { list-style: none; padding: 0; margin: .6rem 0; }
+.lineup li { display: flex; justify-content: space-between; gap: .5rem; align-items: center; min-height: 3.2rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.lineup small { display: block; color: var(--muted); }
+.record { font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1; color: var(--gold); font-weight: 900; }
+#archive, #results { margin-top: 1rem; }
+.season-dialog {
+    width: min(32rem, calc(100% - 2rem));
+    color: var(--text);
+    border: 1px solid var(--gold);
+    border-radius: 1rem;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    text-align: center;
+    background: radial-gradient(ellipse at top, #672532, var(--panel) 74%);
+}
+.season-dialog::backdrop { background: #100c10cf; }
+.season-dialog[open] { animation: reveal-record .25s ease-out; }
+.season-dialog .record { font-size: clamp(4rem, 18vw, 8rem); }
+.season-dialog p { margin-bottom: 1rem; }
+@keyframes reveal-record {
+    from { opacity: 0; transform: scale(.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .season-dialog[open] { animation: none; }
+}
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th, td { padding: .5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.win { color: var(--gold); }
+.loss { color: var(--red); }
+summary { cursor: pointer; font-weight: 700; }
+details > div { margin-top: .75rem; }
+@media (max-width: 49rem) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <nav aria-label="Navigation"><a href="fromscratch.html">← Stephen Curry page</a><a href="#archive">Stats archive</a></nav>
+        <p>Columbia High School · Nampa, Idaho · Boys varsity</p>
+        <h1>Wildcats <span>Dynasty</span></h1>
+        <p>20–0 Challenge · Draft five Wildcats and chase an undefeated season.</p>
+    </div>
+</header>
+<main class="wrap">
+    <div class="layout">
+        <section class="panel" aria-labelledby="draft-title">
+            <h2 id="draft-title">Draft room</h2>
+            <p id="round" class="muted" aria-live="polite"></p>
+            <p>Spin for two players at each position, then spin to draw your coach. You get one free respin for the entire draft.</p>
+            <div id="pool" class="cards"></div>
+            <div class="actions">
+                <button id="respin" type="button" hidden>Free respin</button>
+            </div>
+        </section>
+        <section class="panel" aria-labelledby="lineup-title">
+            <h2 id="lineup-title">Starting five</h2>
+            <p id="draft-progress" aria-live="polite"></p>
+            <ol id="lineup" class="lineup"></ol>
+            <p id="coach" aria-live="polite"></p>
+            <div class="actions">
+                <button id="simulate" type="button" class="primary" disabled>Simulate 20 games</button>
+                <button id="reset" type="button">New draft</button>
+            </div>
+            <p class="record" id="record" aria-live="polite">0–0</p>
+            <p id="status" class="muted"></p>
+        </section>
+    </div>
+    <section class="panel" id="results" tabindex="-1" hidden>
+        <h2>Season results</h2>
+        <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Game</th><th scope="col">Opponent</th><th scope="col">Score</th><th scope="col">Result</th></tr></thead>
+            <tbody id="scores"></tbody>
+        </table></div>
+    </section>
+    <dialog class="season-dialog" id="season-reveal" aria-labelledby="reveal-title" aria-describedby="reveal-message">
+        <h2 id="reveal-title">Final record</h2>
+        <p id="reveal-record" class="record"></p>
+        <p id="reveal-message"></p>
+        <form method="dialog"><button class="primary" autofocus>View game scores</button></form>
+    </dialog>
+    <details class="panel" id="archive">
+        <summary>Columbia boys varsity stats archive</summary>
+        <div>
+            <p class="muted">Historical records and published player stats come from MaxPreps. A dash means a stat was unavailable. MaxPreps has records from 2006–07 onward, with full player tables available for 2024–25, 2025–26, and the first three games of 2026–27. The draft uses one card per athlete. Cards generally use the season with the most recorded games. Max Keller and Easton Lott use the 2026–27 season. Fictional game stats are marked with an asterisk. Height gives taller lineups a small defensive edge. Heights come from available roster listings and player profiles, which may be from a different varsity season. Unlisted heights use a neutral 6′0″ baseline. Other missing stats use a shared simulation baseline. Players with no listed position are assigned a draft position for gameplay. Generic wing labels qualify for SF and PF, and generic post labels qualify for C. Games and scores in the challenge are simulated.</p>
+            <p><a href="https://www.maxpreps.com/id/nampa/columbia-wildcats/basketball/history/">MaxPreps season history</a> · <a href="https://www.idahosports.com/Schools/SchoolSportInfo.aspx?season=25-26&amp;sid=143&amp;sportid=5">IdahoSports conference standings</a></p>
+            <p id="roster-list" class="muted"></p>
+            <div class="table-wrap"><table>
+                <thead><tr><th scope="col">Season</th><th scope="col">Overall</th><th scope="col">Conference</th><th scope="col">Published player seasons</th><th scope="col">Team totals</th></tr></thead>
+                <tbody id="history"></tbody>
+            </table></div>
+        </div>
+    </details>
+</main>
+<script>
+const players = [
+    {"id": 119, "season": "2020–21", "note": "User-provided stats.", "name": "Joe Schulkins", "height": 70, "stats": {"P/G": "10", "Reb/G": "2", "Ast/G": "1", "Stl/G": "0.5", "Blk/G": "0.1", "FG%": "43", "3FG%": "36", "FT%": "74"}, "position": "SG", "fictionalStats": ["Blk/G", "FG%", "3FG%", "FT%"]},
+    {"id": 120, "season": "", "note": "User-provided stats.", "name": "Bryson Forest", "height": 70, "stats": {"P/G": "2", "Ast/G": "1", "Reb/G": "1.0", "Stl/G": "0.5", "Blk/G": "0.0", "FG%": "38", "3FG%": "29", "FT%": "67"}, "position": "PG, SG", "fictionalStats": ["Reb/G", "Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"id": 121, "season": "", "note": "User-provided stats.", "name": "Isaac Hansen", "height": 73, "stats": {"P/G": "1", "Reb/G": "4", "Ast/G": "0.5", "Stl/G": "0.5", "Blk/G": "0.3", "FG%": "42", "FT%": "61"}, "position": "SF, PF", "fictionalStats": ["Ast/G", "Stl/G", "Blk/G", "FG%", "FT%"]},
+    {"id": 122, "season": "", "note": "User-provided stats.", "name": "Mckay McEntee", "height": 72, "stats": {"P/G": "4", "Reb/G": "2", "Ast/G": "0.9", "Stl/G": "0.6", "Blk/G": "0.2", "FG%": "42", "3FG%": "33", "FT%": "70"}, "position": "SG, SF", "fictionalStats": ["Ast/G", "Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"id": 123, "season": "", "note": "User-provided stats.", "name": "Bryce Pruett", "height": 70, "stats": {"P/G": "7", "Ast/G": "2", "Reb/G": "1.8", "Stl/G": "1.0", "Blk/G": "0.2", "FG%": "44", "3FG%": "34", "FT%": "73"}, "position": "PG, SG", "fictionalStats": ["Reb/G", "Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Jack Keller", "season": "2022–23", "position": "PG, SG", "source": "https://www.aol.com/4a-sic-boys-basketball-conference-213000679.html", "note": "User-provided senior-season stats. 2022–23 4A SIC Player of the Year.", "stats": {"P/G": "19", "Reb/G": "4", "Ast/G": "3", "Stl/G": "1", "FG%": "50", "3FG%": "40", "Blk/G": "0.2", "FT%": "80"}, "id": 100, "height": 72, "fictionalStats": ["Blk/G", "FT%"]},
+    {"name": "Luke Keller", "season": "2021–22", "position": "PF, C", "source": "https://www.idahosports.com/preview/2122/BBB/default.aspx?previewid=3274&sid=143", "note": "User-provided stats.", "stats": {"P/G": "10", "Reb/G": "5", "Ast/G": "1", "Blk/G": "1", "Stl/G": "0.6", "FG%": "50", "3FG%": "25", "FT%": "68"}, "id": 101, "height": 74, "fictionalStats": ["Stl/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Jake Poulton", "season": "2018–19", "position": "PG, SG", "source": "https://www.idahostatesman.com/sports/high-school/prep-basketball/article226885019.html", "note": "User-provided stats. The Idaho Statesman reported 19.3 PPG entering the 2019 state tournament.", "stats": {"P/G": "19", "Reb/G": "2", "Ast/G": "3", "Stl/G": "1.4", "Blk/G": "0.1", "FG%": "46", "3FG%": "39", "FT%": "88"}, "id": 102, "height": 72, "fictionalStats": ["Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Jaylen Alexander", "season": "2020–21", "position": "SF, PF, C", "source": "https://www.si.com/high-school/national/2021/04/09/meet-sblives-2021-idaho-high-school-boys-basketball-all-state-teams", "note": "2020–21 season averages. 4A SIC Player of the Year and first-team All-State.", "stats": {"P/G": "18.2", "Reb/G": "9.3", "Ast/G": "2.7", "Blk/G": "1.3"}, "id": 103, "height": 78},
+    {"name": "Trey Weaver", "season": "2021–22", "position": "SF, PF", "source": "https://www.idahosports.com/preview/2122/BBB/default.aspx?previewid=3274&sid=143", "note": "User-provided stats.", "stats": {"P/G": "7", "Reb/G": "4", "Ast/G": "0", "Stl/G": "0.6", "Blk/G": "0.4", "FG%": "47", "3FG%": "29", "FT%": "65"}, "id": 104, "height": 74, "fictionalStats": ["Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Mekhi Alexander", "season": "2022–23", "position": "PF, C", "source": "https://www.aol.com/4a-sic-boys-basketball-conference-213000679.html", "note": "User-provided stats. 4A SIC Sixth Man of the Year.", "stats": {"P/G": "6", "Reb/G": "5", "Blk/G": "1.5", "Ast/G": "0.7", "Stl/G": "0.6", "FG%": "55", "FT%": "62"}, "id": 105, "height": 79, "fictionalStats": ["Ast/G", "Stl/G", "FG%", "FT%"]},
+    {"name": "Dan Bell", "season": "2022–23", "position": "PF", "source": "https://www.aol.com/4a-sic-boys-basketball-conference-213000679.html", "note": "User-provided stats. All-conference second team.", "stats": {"P/G": "11", "Reb/G": "5", "Ast/G": "1", "Stl/G": "0.8", "Blk/G": "0.4", "FG%": "47", "3FG%": "32", "FT%": "73"}, "id": 106, "height": 72, "fictionalStats": ["Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Johnny White", "season": "2023–24", "position": "SF, PF", "source": "https://www.maxpreps.com/id/nampa/columbia-wildcats/basketball/23-24/roster/", "note": "User-provided stats.", "stats": {"P/G": "5", "Reb/G": "4", "Ast/G": "1.0", "Stl/G": "0.8", "Blk/G": "0.4", "FG%": "44", "3FG%": "31", "FT%": "68"}, "id": 107, "height": 74, "fictionalStats": ["Ast/G", "Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Elijah Reese", "season": "2020–21", "position": "PG", "source": "https://www.idahosports.com/preview/2122/BBB/default.aspx?previewid=3274&sid=143", "note": "User-provided stats.", "stats": {"P/G": "6", "Reb/G": "2", "Ast/G": "3", "Stl/G": "1.5", "Blk/G": "0.1", "FG%": "42", "3FG%": "30", "FT%": "70"}, "id": 108, "height": 69, "fictionalStats": ["Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Gabe Landin", "season": "", "position": "PF, C", "source": "", "note": "User-provided stats.", "stats": {"P/G": "9", "Reb/G": "4.5", "Ast/G": "0.9", "Stl/G": "0.7", "Blk/G": "0.9", "FG%": "51", "3FG%": "27", "FT%": "67"}, "id": 109, "height": 78, "fictionalStats": ["Ast/G", "Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Eli Smith", "season": "", "position": "SF, PF", "source": "", "note": "User-provided stats. Class of 2024.", "stats": {"P/G": "4", "Reb/G": "2", "Ast/G": "0.6", "Stl/G": "0.5", "Blk/G": "0.3", "FG%": "43", "3FG%": "29", "FT%": "66"}, "id": 110, "height": 75, "fictionalStats": ["Ast/G", "Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Tripp Pugmire", "season": "2018–19", "position": "PF, C", "source": "https://idahosports.com/blogs/blog.aspx?contentid=1302", "note": "User-provided stats. IdahoSports also reported seven rebounds per game entering the 2019 state tournament.", "stats": {"P/G": "12", "Reb/G": "7", "Ast/G": "1.2", "Stl/G": "0.7", "Blk/G": "1.0", "FG%": "53", "FT%": "69"}, "id": 111, "height": 79, "fictionalStats": ["Ast/G", "Stl/G", "Blk/G", "FG%", "FT%"]},
+    {"name": "Moga Lado", "season": "2012–13", "position": "C, PF", "source": "https://www.maxpreps.com/id/nampa/columbia-wildcats/basketball/12-13/roster/", "note": "User-provided stats. Listed as Mogga Lado on MaxPreps.", "stats": {"P/G": "12", "Reb/G": "6", "Ast/G": "1.0", "Stl/G": "0.6", "Blk/G": "1.6", "FG%": "55", "FT%": "64"}, "id": 112, "height": 78, "fictionalStats": ["Ast/G", "Stl/G", "Blk/G", "FG%", "FT%"]},
+    {"name": "Adam Mansfield", "season": "", "position": "PG, SG", "source": "", "note": "User-provided stats.", "stats": {"P/G": "8", "Ast/G": "2", "Reb/G": "2.0", "Stl/G": "0.9", "Blk/G": "0.1", "FG%": "43", "3FG%": "34", "FT%": "74"}, "id": 113, "height": 72, "fictionalStats": ["Reb/G", "Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Luke Varstra", "season": "", "position": "C", "source": "", "note": "User-provided stats.", "stats": {"P/G": "7", "Reb/G": "6", "Ast/G": "0.7", "Stl/G": "0.5", "Blk/G": "0.9", "FG%": "51", "FT%": "63"}, "id": 114, "height": 76, "fictionalStats": ["Ast/G", "Stl/G", "Blk/G", "FG%", "FT%"]},
+    {"name": "Michael Davis", "season": "2017–18", "position": "C", "source": "https://www.maxpreps.com/id/nampa/columbia-wildcats/basketball/17-18/roster/", "note": "User-provided stats.", "stats": {"P/G": "8", "Reb/G": "10", "Ast/G": "0.8", "Stl/G": "0.6", "Blk/G": "1.3", "FG%": "52", "FT%": "63"}, "id": 115, "height": 76, "fictionalStats": ["Ast/G", "Stl/G", "Blk/G", "FG%", "FT%"]},
+    {"name": "Braden Ray", "season": "2017–18", "position": "PG, SG", "source": "https://www.maxpreps.com/id/nampa/columbia-wildcats/basketball/17-18/roster/", "note": "User-provided stats.", "stats": {"P/G": "2", "Ast/G": "1", "Reb/G": "1.2", "Stl/G": "0.5", "Blk/G": "0.1", "FG%": "39", "3FG%": "30", "FT%": "66"}, "id": 116, "height": 71, "fictionalStats": ["Reb/G", "Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Derrick Mcandless", "season": "2017–18", "position": "SG", "source": "https://www.maxpreps.com/id/nampa/columbia-wildcats/basketball/17-18/roster/", "note": "User-provided stats. Three-point shooter. Listed as Derrick Mccandless on MaxPreps.", "stats": {"P/G": "6", "Reb/G": "1.5", "Ast/G": "0.8", "Stl/G": "0.6", "Blk/G": "0.1", "FG%": "42", "3FG%": "38", "FT%": "75"}, "id": 117, "height": 70, "fictionalStats": ["Reb/G", "Ast/G", "Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Mason Loar", "season": "2017–18", "position": "SG, SF", "source": "https://www.maxpreps.com/id/nampa/columbia-wildcats/basketball/17-18/roster/", "note": "User-provided stats.", "stats": {"P/G": "2", "Reb/G": "1", "Ast/G": "0.5", "Stl/G": "0.4", "Blk/G": "0.1", "FG%": "40", "3FG%": "29", "FT%": "65"}, "id": 118, "height": 74, "fictionalStats": ["Ast/G", "Stl/G", "Blk/G", "FG%", "3FG%", "FT%"]},
+    {"name": "Tavin Jones", "position": "PG, W", "season": "2026–27", "stats": {"P/G": "6.7", "Reb/G": "4.0", "Ast/G": "1.0", "Stl/G": "2.0", "Blk/G": "0.0", "FG%": "24", "3FG%": "31", "FT%": "75", "GP": "3", "DRPG": "3.0", "ORPG": "1.0", "TOPG": "1.0", "PFPG": "2.3", "PTS": "20", "FGM": "6", "FGA": "25", "PPS": "0.8", "eFG%": "34", "3PM": "5", "3PA": "16", "FTM": "3", "FTA": "4", "2PM": "1", "2PA": "9", "2P%": "11", "OREB": "3", "DREB": "9", "REB": "12", "AST": "3", "STL": "6", "BLK": "0", "TO": "3", "PF": "7", "AST/TO": "1.00", "STL/TO": "2.00", "STL/PF": "0.86", "BLK/PF": "0.00", "CHG": "1", "DEFL": "7"}, "id": 1, "jersey": "0", "height": 70},
+    {"name": "Easton Zickgraf", "position": "SG, SF", "season": "2026–27", "stats": {"P/G": "3.0", "Reb/G": "0.0", "Ast/G": "0.0", "Stl/G": "0.0", "Blk/G": "0.0", "FG%": "100", "3FG%": "100", "FT%": "0", "GP": "1", "DRPG": "0.0", "ORPG": "0.0", "TOPG": "0.0", "PFPG": "0.0", "PTS": "3", "FGM": "1", "FGA": "1", "PPS": "3.0", "eFG%": "150", "3PM": "1", "3PA": "1", "FTM": "0", "FTA": "0", "2PM": "0", "2PA": "0", "2P%": "0", "OREB": "0", "DREB": "0", "REB": "0", "AST": "0", "STL": "0", "BLK": "0", "TO": "0", "PF": "0", "AST/TO": "0.00", "STL/TO": "0.00", "STL/PF": "0.00", "BLK/PF": "0.00", "CHG": "0", "DEFL": "0"}, "id": 2, "jersey": "1"},
+    {"name": "J.R. Whitworth", "position": "SF, PF", "season": "2026–27", "stats": {"P/G": "5.3", "Reb/G": "5.0", "Ast/G": "1.3", "Stl/G": "0.7", "Blk/G": "1.7", "FG%": "50", "3FG%": "29", "FT%": "100", "GP": "3", "DRPG": "3.0", "ORPG": "2.0", "TOPG": "0.0", "PFPG": "2.0", "PTS": "16", "FGM": "6", "FGA": "12", "PPS": "1.3", "eFG%": "58", "3PM": "2", "3PA": "7", "FTM": "2", "FTA": "2", "2PM": "4", "2PA": "5", "2P%": "80", "OREB": "6", "DREB": "9", "REB": "15", "AST": "4", "STL": "2", "BLK": "5", "TO": "0", "PF": "6", "AST/TO": "4.00", "STL/TO": "2.00", "STL/PF": "0.33", "BLK/PF": "0.83", "CHG": "0", "DEFL": "8"}, "id": 3, "jersey": "2", "height": 75},
+    {"name": "Easton Lott", "position": "SG, SF", "season": "2026–27", "stats": {"P/G": "15.0", "Reb/G": "2.7", "Ast/G": "1.3", "Stl/G": "1.7", "Blk/G": "0.0", "FG%": "54", "3FG%": "33", "FT%": "74", "GP": "3", "DRPG": "2.0", "ORPG": "0.7", "TOPG": "1.7", "PFPG": "3.0", "PTS": "45", "FGM": "15", "FGA": "28", "PPS": "1.6", "eFG%": "55", "3PM": "1", "3PA": "3", "FTM": "14", "FTA": "19", "2PM": "14", "2PA": "25", "2P%": "56", "OREB": "2", "DREB": "6", "REB": "8", "AST": "4", "STL": "5", "BLK": "0", "TO": "5", "PF": "9", "AST/TO": "0.80", "STL/TO": "1.00", "STL/PF": "0.56", "BLK/PF": "0.00", "CHG": "0", "DEFL": "6"}, "id": 4, "jersey": "3", "height": 73, "preferredDraftSeason": true, "source": "https://www.maxpreps.com/id/nampa/columbia-wildcats/basketball/stats/", "note": "2026–27 stats through three games, reported December 6, 2026."},
+    {"name": "Gabe Taylor", "position": "SG, SF", "season": "2026–27", "stats": {"P/G": "0.0", "Reb/G": "0.0", "Ast/G": "0.0", "Stl/G": "0.0", "Blk/G": "0.0", "FG%": "0", "3FG%": "0", "FT%": "0", "GP": "2", "DRPG": "0.0", "ORPG": "0.0", "TOPG": "0.5", "PFPG": "0.0", "PTS": "0", "FGM": "0", "FGA": "1", "PPS": "0.0", "eFG%": "0", "3PM": "0", "3PA": "0", "FTM": "0", "FTA": "0", "2PM": "0", "2PA": "1", "2P%": "0", "OREB": "0", "DREB": "0", "REB": "0", "AST": "0", "STL": "0", "BLK": "0", "TO": "1", "PF": "0", "AST/TO": "0.00", "STL/TO": "0.00", "STL/PF": "0.00", "BLK/PF": "0.00", "CHG": "0", "DEFL": "0"}, "id": 5, "jersey": "4"},
+    {"name": "Kam Saboori", "position": "SG, SF", "season": "2026–27", "stats": {"P/G": "1.0", "Reb/G": "0.0", "Ast/G": "0.0", "Stl/G": "0.7", "Blk/G": "0.0", "FG%": "20", "3FG%": "25", "FT%": "0", "GP": "3", "DRPG": "0.0", "ORPG": "0.0", "TOPG": "0.0", "PFPG": "0.0", "PTS": "3", "FGM": "1", "FGA": "5", "PPS": "0.6", "eFG%": "30", "3PM": "1", "3PA": "4", "FTM": "0", "FTA": "0", "2PM": "0", "2PA": "1", "2P%": "0", "OREB": "0", "DREB": "0", "REB": "0", "AST": "0", "STL": "2", "BLK": "0", "TO": "0", "PF": "0", "AST/TO": "0.00", "STL/TO": "2.00", "STL/PF": "2.00", "BLK/PF": "0.00", "CHG": "0", "DEFL": "1"}, "id": 6, "jersey": "10", "height": 77},
+    {"name": "Parx Johnston", "position": "SF, PF", "season": "2026–27", "stats": {"P/G": "2.7", "Reb/G": "3.0", "Ast/G": "0.3", "Stl/G": "0.3", "Blk/G": "0.0", "FG%": "33", "3FG%": "50", "FT%": "75", "GP": "3", "DRPG": "2.7", "ORPG": "0.3", "TOPG": "1.0", "PFPG": "2.0", "PTS": "8", "FGM": "2", "FGA": "6", "PPS": "1.3", "eFG%": "42", "3PM": "1", "3PA": "2", "FTM": "3", "FTA": "4", "2PM": "1", "2PA": "4", "2P%": "25", "OREB": "1", "DREB": "8", "REB": "9", "AST": "1", "STL": "1", "BLK": "0", "TO": "3", "PF": "6", "AST/TO": "0.33", "STL/TO": "0.33", "STL/PF": "0.17", "BLK/PF": "0.00", "CHG": "0", "DEFL": "4"}, "id": 7, "jersey": "11", "height": 74},
+    {"name": "Wiatt Plugge", "position": "PG", "season": "2026–27", "stats": {"P/G": "6.3", "Reb/G": "3.7", "Ast/G": "3.3", "Stl/G": "2.3", "Blk/G": "0.0", "FG%": "42", "3FG%": "20", "FT%": "67", "GP": "3", "DRPG": "3.0", "ORPG": "0.7", "TOPG": "1.0", "PFPG": "3.0", "PTS": "19", "FGM": "5", "FGA": "12", "PPS": "1.6", "eFG%": "46", "3PM": "1", "3PA": "5", "FTM": "8", "FTA": "12", "2PM": "4", "2PA": "7", "2P%": "57", "OREB": "2", "DREB": "9", "REB": "11", "AST": "10", "STL": "7", "BLK": "0", "TO": "3", "PF": "9", "AST/TO": "3.33", "STL/TO": "2.33", "STL/PF": "0.78", "BLK/PF": "0.00", "CHG": "0", "DEFL": "5"}, "id": 8, "jersey": "12"},
+    {"name": "Axel Lott", "position": "SG, SF", "season": "2026–27", "stats": {"P/G": "3.7", "Reb/G": "0.7", "Ast/G": "1.0", "Stl/G": "1.0", "Blk/G": "0.0", "FG%": "71", "3FG%": "50", "FT%": "0", "GP": "3", "DRPG": "0.7", "ORPG": "0.0", "TOPG": "0.7", "PFPG": "2.3", "PTS": "11", "FGM": "5", "FGA": "7", "PPS": "1.6", "eFG%": "79", "3PM": "1", "3PA": "2", "FTM": "0", "FTA": "0", "2PM": "4", "2PA": "5", "2P%": "80", "OREB": "0", "DREB": "2", "REB": "2", "AST": "3", "STL": "3", "BLK": "0", "TO": "2", "PF": "7", "AST/TO": "1.50", "STL/TO": "1.50", "STL/PF": "0.43", "BLK/PF": "0.00", "CHG": "0", "DEFL": "2"}, "id": 9, "jersey": "13", "height": 73},
+    {"name": "Max Keller", "position": "SG, SF", "season": "2026–27", "stats": {"P/G": "24.0", "Reb/G": "5.7", "Ast/G": "1.7", "Stl/G": "1.3", "Blk/G": "0.7", "FG%": "53", "3FG%": "53", "FT%": "81", "GP": "3", "DRPG": "4.0", "ORPG": "1.7", "TOPG": "2.0", "PFPG": "1.0", "PTS": "72", "FGM": "21", "FGA": "40", "PPS": "1.8", "eFG%": "64", "3PM": "9", "3PA": "17", "FTM": "21", "FTA": "26", "2PM": "12", "2PA": "23", "2P%": "52", "OREB": "5", "DREB": "12", "REB": "17", "AST": "5", "STL": "4", "BLK": "2", "TO": "6", "PF": "3", "AST/TO": "0.83", "STL/TO": "0.67", "STL/PF": "1.33", "BLK/PF": "0.67", "CHG": "0", "DEFL": "5"}, "id": 10, "jersey": "14", "height": 76, "preferredDraftSeason": true, "source": "https://www.maxpreps.com/id/nampa/columbia-wildcats/basketball/stats/", "note": "2026–27 stats through three games, reported December 6, 2026."},
+    {"name": "Daniel Sanchez", "position": "SG, SF", "season": "2026–27", "stats": {"P/G": "0.0", "Reb/G": "0.0", "Ast/G": "1.0", "Stl/G": "0.0", "Blk/G": "0.0", "3FG%": "0", "FT%": "0", "GP": "1", "DRPG": "0.0", "ORPG": "0.0", "TOPG": "0.0", "PFPG": "0.0", "PTS": "0", "FGM": "0", "FGA": "0", "3PM": "0", "3PA": "0", "FTM": "0", "FTA": "0", "2PM": "0", "2PA": "0", "2P%": "0", "OREB": "0", "DREB": "0", "REB": "0", "AST": "1", "STL": "0", "BLK": "0", "TO": "0", "PF": "0", "AST/TO": "1.00", "STL/TO": "0.00", "STL/PF": "0.00", "BLK/PF": "0.00", "CHG": "0", "DEFL": "0"}, "id": 11, "jersey": "15", "height": 77},
+    {"name": "Bridger Johnston", "position": "SG, SF", "season": "2026–27", "stats": {"P/G": "3.3", "Reb/G": "0.3", "Ast/G": "0.7", "Stl/G": "0.3", "Blk/G": "0.0", "FG%": "33", "3FG%": "20", "FT%": "100", "GP": "3", "DRPG": "0.0", "ORPG": "0.3", "TOPG": "0.0", "PFPG": "0.7", "PTS": "10", "FGM": "2", "FGA": "6", "PPS": "1.7", "eFG%": "42", "3PM": "1", "3PA": "5", "FTM": "5", "FTA": "5", "2PM": "1", "2PA": "1", "2P%": "100", "OREB": "1", "DREB": "0", "REB": "1", "AST": "2", "STL": "1", "BLK": "0", "TO": "0", "PF": "2", "AST/TO": "2.00", "STL/TO": "1.00", "STL/PF": "0.50", "BLK/PF": "0.00", "CHG": "0", "DEFL": "1"}, "id": 12, "jersey": "23"},
+    {"name": "Cam Dickason", "position": "PG", "season": "2026–27", "stats": {"P/G": "1.0", "Reb/G": "1.7", "Ast/G": "1.3", "Stl/G": "1.0", "Blk/G": "0.0", "FG%": "20", "3FG%": "0", "FT%": "50", "GP": "3", "DRPG": "0.7", "ORPG": "1.0", "TOPG": "0.7", "PFPG": "2.0", "PTS": "3", "FGM": "1", "FGA": "5", "PPS": "0.6", "eFG%": "20", "3PM": "0", "3PA": "0", "FTM": "1", "FTA": "2", "2PM": "1", "2PA": "5", "2P%": "20", "OREB": "3", "DREB": "2", "REB": "5", "AST": "4", "STL": "3", "BLK": "0", "TO": "2", "PF": "6", "AST/TO": "2.00", "STL/TO": "1.50", "STL/PF": "0.50", "BLK/PF": "0.00", "CHG": "0", "DEFL": "2"}, "id": 13, "jersey": "24"},
+    {"name": "Tavin Jones", "position": "PG", "season": "2025–26", "stats": {"P/G": "12.5", "Reb/G": "2.8", "Ast/G": "2.8", "Stl/G": "1.5", "Blk/G": "0.0", "FG%": "48", "3FG%": "41", "FT%": "80", "GP": "27", "DRPG": "2.0", "ORPG": "0.9", "TOPG": "2.8", "PFPG": "2.1", "PTS": "337", "FGM": "113", "FGA": "235", "PPS": "1.4", "eFG%": "58", "3PM": "46", "3PA": "112", "FTM": "65", "FTA": "81", "2PM": "67", "2PA": "123", "2P%": "54", "OREB": "23", "DREB": "53", "REB": "76", "AST": "76", "STL": "40", "BLK": "1", "TO": "75", "PF": "57", "AST/TO": "1.01", "STL/TO": "0.53", "STL/PF": "0.70", "BLK/PF": "0.02", "CHG": "14", "DEFL": "58"}, "id": 1, "jersey": "0", "height": 68},
+    {"name": "Dominic Reeping", "position": "PG", "season": "2025–26", "stats": {"P/G": "1.2", "Reb/G": "0.9", "Ast/G": "0.7", "Stl/G": "0.2", "Blk/G": "0.1", "FG%": "31", "3FG%": "21", "FT%": "0", "GP": "20", "DRPG": "0.5", "ORPG": "0.4", "TOPG": "0.5", "PFPG": "0.5", "PTS": "23", "FGM": "9", "FGA": "29", "PPS": "0.8", "eFG%": "40", "3PM": "5", "3PA": "24", "FTM": "0", "FTA": "0", "2PM": "4", "2PA": "5", "2P%": "80", "OREB": "7", "DREB": "10", "REB": "17", "AST": "14", "STL": "4", "BLK": "1", "TO": "10", "PF": "9", "AST/TO": "1.40", "STL/TO": "0.40", "STL/PF": "0.44", "BLK/PF": "0.11", "CHG": "0", "DEFL": "5"}, "id": 14, "jersey": "1", "height": 70},
+    {"name": "Marcus DeLeon", "position": "SG, SF", "season": "2025–26", "stats": {"P/G": "7.7", "Reb/G": "4.2", "Ast/G": "2.4", "Stl/G": "1.5", "Blk/G": "0.2", "FG%": "55", "3FG%": "29", "FT%": "55", "GP": "27", "DRPG": "3.0", "ORPG": "1.2", "TOPG": "2.0", "PFPG": "1.8", "PTS": "209", "FGM": "89", "FGA": "161", "PPS": "1.3", "eFG%": "58", "3PM": "10", "3PA": "34", "FTM": "17", "FTA": "31", "2PM": "79", "2PA": "127", "2P%": "62", "OREB": "33", "DREB": "80", "REB": "113", "AST": "66", "STL": "40", "BLK": "6", "TO": "55", "PF": "48", "AST/TO": "1.20", "STL/TO": "0.73", "STL/PF": "0.83", "BLK/PF": "0.13", "CHG": "4", "DEFL": "39"}, "id": 15, "jersey": "2", "height": 74},
+    {"name": "Easton Lott", "position": "SG, SF", "season": "2025–26", "stats": {"P/G": "13.7", "Reb/G": "3.6", "Ast/G": "1.3", "Stl/G": "2.2", "Blk/G": "0.3", "FG%": "56", "3FG%": "40", "FT%": "65", "GP": "27", "DRPG": "2.5", "ORPG": "1.1", "TOPG": "2.5", "PFPG": "3.1", "PTS": "369", "FGM": "149", "FGA": "267", "PPS": "1.4", "eFG%": "62", "3PM": "31", "3PA": "78", "FTM": "40", "FTA": "62", "2PM": "118", "2PA": "189", "2P%": "62", "OREB": "30", "DREB": "68", "REB": "98", "AST": "34", "STL": "59", "BLK": "8", "TO": "67", "PF": "85", "AST/TO": "0.51", "STL/TO": "0.88", "STL/PF": "0.69", "BLK/PF": "0.09", "CHG": "0", "DEFL": "79"}, "id": 4, "jersey": "3", "height": 73},
+    {"name": "Player #5", "position": "", "season": "2025–26", "stats": {"P/G": "0.0", "Reb/G": "0.0", "Ast/G": "0.0", "Stl/G": "0.0", "Blk/G": "0.0", "3FG%": "0", "FT%": "0", "GP": "1", "DRPG": "0.0", "ORPG": "0.0", "TOPG": "0.0", "PFPG": "0.0", "PTS": "0", "FGM": "0", "FGA": "0", "3PM": "0", "3PA": "0", "FTM": "0", "FTA": "0", "2PM": "0", "2PA": "0", "2P%": "0", "OREB": "0", "DREB": "0", "REB": "0", "AST": "0", "STL": "0", "BLK": "0", "TO": "0", "PF": "0", "AST/TO": "0.00", "STL/TO": "0.00", "STL/PF": "0.00", "BLK/PF": "0.00", "CHG": "0", "DEFL": "0"}, "id": 16, "jersey": "5"},
+    {"name": "Parx Johnston", "position": "SF, PF", "season": "2025–26", "stats": {"P/G": "4.9", "Reb/G": "3.1", "Ast/G": "1.5", "Stl/G": "0.8", "Blk/G": "0.1", "FG%": "49", "3FG%": "36", "FT%": "60", "GP": "27", "DRPG": "2.4", "ORPG": "0.8", "TOPG": "1.3", "PFPG": "2.2", "PTS": "133", "FGM": "49", "FGA": "101", "PPS": "1.3", "eFG%": "58", "3PM": "20", "3PA": "55", "FTM": "15", "FTA": "25", "2PM": "29", "2PA": "46", "2P%": "63", "OREB": "21", "DREB": "64", "REB": "85", "AST": "41", "STL": "21", "BLK": "4", "TO": "36", "PF": "60", "AST/TO": "1.14", "STL/TO": "0.58", "STL/PF": "0.35", "BLK/PF": "0.07", "CHG": "1", "DEFL": "23"}, "id": 7, "jersey": "11", "height": 74},
+    {"name": "Wiatt Plugge", "position": "PG", "season": "2025–26", "stats": {"P/G": "1.7", "Reb/G": "1.1", "Ast/G": "1.4", "Stl/G": "0.1", "Blk/G": "0.0", "FG%": "28", "3FG%": "23", "FT%": "50", "GP": "27", "DRPG": "0.7", "ORPG": "0.3", "TOPG": "0.8", "PFPG": "1.5", "PTS": "46", "FGM": "16", "FGA": "58", "PPS": "0.8", "eFG%": "36", "3PM": "10", "3PA": "43", "FTM": "4", "FTA": "8", "2PM": "6", "2PA": "15", "2P%": "40", "OREB": "9", "DREB": "20", "REB": "29", "AST": "39", "STL": "3", "BLK": "0", "TO": "22", "PF": "40", "AST/TO": "1.77", "STL/TO": "0.14", "STL/PF": "0.08", "BLK/PF": "0.00", "CHG": "0", "DEFL": "14"}, "id": 8, "jersey": "12"},
+    {"name": "Axel Lott", "position": "SG, SF", "season": "2025–26", "stats": {"P/G": "0.0", "Reb/G": "0.0", "Ast/G": "0.0", "Stl/G": "0.0", "Blk/G": "0.0", "3FG%": "0", "FT%": "0", "GP": "2", "DRPG": "0.0", "ORPG": "0.0", "TOPG": "0.0", "PFPG": "0.0", "PTS": "0", "FGM": "0", "FGA": "0", "3PM": "0", "3PA": "0", "FTM": "0", "FTA": "0", "2PM": "0", "2PA": "0", "2P%": "0", "OREB": "0", "DREB": "0", "REB": "0", "AST": "0", "STL": "0", "BLK": "0", "TO": "0", "PF": "0", "AST/TO": "0.00", "STL/TO": "0.00", "STL/PF": "0.00", "BLK/PF": "0.00", "CHG": "0", "DEFL": "0"}, "id": 9, "jersey": "13", "height": 73},
+    {"name": "Max Keller", "position": "SG, SF", "season": "2025–26", "stats": {"P/G": "13.0", "Reb/G": "4.8", "Ast/G": "3.5", "Stl/G": "0.7", "Blk/G": "0.3", "FG%": "42", "3FG%": "32", "FT%": "80", "GP": "26", "DRPG": "3.8", "ORPG": "1.0", "TOPG": "2.8", "PFPG": "2.6", "PTS": "339", "FGM": "120", "FGA": "289", "PPS": "1.2", "eFG%": "48", "3PM": "38", "3PA": "119", "FTM": "60", "FTA": "75", "2PM": "82", "2PA": "170", "2P%": "48", "OREB": "25", "DREB": "99", "REB": "124", "AST": "90", "STL": "17", "BLK": "9", "TO": "72", "PF": "67", "AST/TO": "1.25", "STL/TO": "0.24", "STL/PF": "0.25", "BLK/PF": "0.13", "CHG": "0", "DEFL": "32", "DD": "1"}, "id": 10, "jersey": "14", "height": 75},
+    {"name": "JR Whitworth", "position": "SF, PF", "season": "2025–26", "stats": {"P/G": "4.5", "Reb/G": "3.3", "Ast/G": "0.5", "Stl/G": "0.5", "Blk/G": "0.1", "FG%": "43", "3FG%": "35", "FT%": "63", "GP": "26", "DRPG": "2.0", "ORPG": "1.3", "TOPG": "1.0", "PFPG": "1.2", "PTS": "118", "FGM": "45", "FGA": "105", "PPS": "1.1", "eFG%": "51", "3PM": "18", "3PA": "52", "FTM": "10", "FTA": "16", "2PM": "27", "2PA": "53", "2P%": "51", "OREB": "34", "DREB": "53", "REB": "87", "AST": "12", "STL": "14", "BLK": "3", "TO": "25", "PF": "30", "AST/TO": "0.48", "STL/TO": "0.56", "STL/PF": "0.47", "BLK/PF": "0.10", "CHG": "0", "DEFL": "10"}, "id": 3, "jersey": "21", "height": 75},
+    {"name": "Ethan Rigby", "position": "C", "season": "2025–26", "stats": {"P/G": "0.4", "Reb/G": "0.9", "Ast/G": "0.0", "Stl/G": "0.2", "Blk/G": "0.1", "FG%": "13", "3FG%": "0", "FT%": "0", "GP": "10", "DRPG": "0.7", "ORPG": "0.2", "TOPG": "0.3", "PFPG": "0.3", "PTS": "4", "FGM": "2", "FGA": "15", "PPS": "0.3", "eFG%": "13", "3PM": "0", "3PA": "5", "FTM": "0", "FTA": "0", "2PM": "2", "2PA": "10", "2P%": "20", "OREB": "2", "DREB": "7", "REB": "9", "AST": "0", "STL": "2", "BLK": "1", "TO": "3", "PF": "3", "AST/TO": "0.00", "STL/TO": "0.67", "STL/PF": "0.67", "BLK/PF": "0.33", "CHG": "0", "DEFL": "3"}, "id": 17, "jersey": "23", "height": 78, "note": "Height supplied by user."},
+    {"name": "Lincoln Erickson", "position": "SG, SF", "season": "2025–26", "stats": {"P/G": "7.3", "Reb/G": "3.0", "Ast/G": "0.7", "Stl/G": "0.4", "Blk/G": "0.0", "FG%": "37", "3FG%": "35", "FT%": "100", "GP": "23", "DRPG": "2.3", "ORPG": "0.6", "TOPG": "0.7", "PFPG": "1.2", "PTS": "169", "FGM": "58", "FGA": "155", "PPS": "1.1", "eFG%": "52", "3PM": "44", "3PA": "125", "FTM": "9", "FTA": "9", "2PM": "14", "2PA": "30", "2P%": "47", "OREB": "14", "DREB": "54", "REB": "68", "AST": "15", "STL": "10", "BLK": "1", "TO": "16", "PF": "28", "AST/TO": "0.94", "STL/TO": "0.63", "STL/PF": "0.36", "BLK/PF": "0.04", "CHG": "0", "DEFL": "13"}, "id": 18, "jersey": "24"},
+    {"name": "Brenten Thueson", "position": "C", "season": "2025–26", "stats": {"P/G": "2.1", "Reb/G": "2.1", "Ast/G": "0.2", "Stl/G": "0.2", "Blk/G": "0.0", "FG%": "45", "3FG%": "0", "FT%": "63", "GP": "21", "DRPG": "1.0", "ORPG": "1.2", "TOPG": "1.0", "PFPG": "1.4", "PTS": "45", "FGM": "20", "FGA": "44", "PPS": "1.0", "eFG%": "45", "3PM": "0", "3PA": "2", "FTM": "5", "FTA": "8", "2PM": "20", "2PA": "42", "2P%": "48", "OREB": "25", "DREB": "20", "REB": "45", "AST": "4", "STL": "4", "BLK": "0", "TO": "22", "PF": "29", "AST/TO": "0.18", "STL/TO": "0.18", "STL/PF": "0.14", "BLK/PF": "0.00", "CHG": "0", "DEFL": "4"}, "id": 19, "jersey": "33", "height": 73},
+    {"name": "Tavin Jones", "position": "PG, W", "season": "2024–25", "stats": {"P/G": "8.7", "Reb/G": "2.2", "Ast/G": "3.1", "Stl/G": "1.4", "Blk/G": "0.1", "FG%": "39", "3FG%": "32", "FT%": "79", "GP": "26", "DRPG": "1.2", "ORPG": "1.0", "TOPG": "2.1", "PFPG": "1.6", "PTS": "226", "FGM": "74", "FGA": "190", "PPS": "1.2", "eFG%": "48", "3PM": "33", "3PA": "102", "FTM": "45", "FTA": "57", "2PM": "41", "2PA": "88", "2P%": "47", "OREB": "26", "DREB": "31", "REB": "57", "AST": "81", "STL": "37", "BLK": "2", "TO": "54", "PF": "42", "AST/TO": "1.50", "STL/TO": "0.69", "STL/PF": "0.88", "BLK/PF": "0.05", "CHG": "14", "DEFL": "49"}, "id": 1, "jersey": "0", "height": 68},
+    {"name": "Dominic Reeping", "position": "PG, G", "season": "2024–25", "stats": {"P/G": "6.0", "Reb/G": "2.0", "Ast/G": "2.6", "Stl/G": "0.2", "Blk/G": "0.0", "FG%": "33", "3FG%": "31", "FT%": "50", "GP": "10", "DRPG": "1.2", "ORPG": "0.8", "TOPG": "2.0", "PFPG": "0.6", "PTS": "60", "FGM": "20", "FGA": "60", "PPS": "1.0", "eFG%": "46", "3PM": "15", "3PA": "48", "FTM": "5", "FTA": "10", "2PM": "5", "2PA": "12", "2P%": "42", "OREB": "8", "DREB": "12", "REB": "20", "AST": "26", "STL": "2", "BLK": "0", "TO": "20", "PF": "6", "AST/TO": "1.30", "STL/TO": "0.10", "STL/PF": "0.33", "BLK/PF": "0.00", "CHG": "0", "DEFL": "3"}, "id": 14, "jersey": "1", "height": 70},
+    {"name": "Marcus Deleon", "position": "SG, SF", "season": "2024–25", "stats": {"P/G": "8.4", "Reb/G": "3.8", "Ast/G": "2.2", "Stl/G": "1.1", "Blk/G": "0.3", "FG%": "47", "3FG%": "25", "FT%": "55", "GP": "27", "DRPG": "2.5", "ORPG": "1.3", "TOPG": "2.8", "PFPG": "1.8", "PTS": "227", "FGM": "96", "FGA": "206", "PPS": "1.1", "eFG%": "51", "3PM": "17", "3PA": "67", "FTM": "18", "FTA": "33", "2PM": "79", "2PA": "139", "2P%": "57", "OREB": "35", "DREB": "67", "REB": "102", "AST": "60", "STL": "31", "BLK": "9", "TO": "76", "PF": "48", "AST/TO": "0.79", "STL/TO": "0.41", "STL/PF": "0.65", "BLK/PF": "0.19", "CHG": "8", "DEFL": "43"}, "id": 15, "jersey": "2", "height": 74},
+    {"name": "Easton Lott", "position": "SG, SF", "season": "2024–25", "stats": {"P/G": "8.0", "Reb/G": "3.3", "Ast/G": "1.1", "Stl/G": "2.3", "Blk/G": "0.1", "FG%": "46", "3FG%": "29", "FT%": "48", "GP": "29", "DRPG": "1.9", "ORPG": "1.4", "TOPG": "1.8", "PFPG": "2.8", "PTS": "231", "FGM": "96", "FGA": "209", "PPS": "1.1", "eFG%": "51", "3PM": "23", "3PA": "80", "FTM": "16", "FTA": "33", "2PM": "73", "2PA": "129", "2P%": "57", "OREB": "42", "DREB": "55", "REB": "97", "AST": "33", "STL": "67", "BLK": "2", "TO": "52", "PF": "82", "AST/TO": "0.64", "STL/TO": "1.29", "STL/PF": "0.82", "BLK/PF": "0.02", "CHG": "2", "DEFL": "81"}, "id": 4, "jersey": "3", "height": 73},
+    {"name": "Blake Hansen", "position": "SG, SF", "season": "2024–25", "stats": {"P/G": "16.2", "Reb/G": "9.6", "Ast/G": "2.4", "Stl/G": "1.6", "Blk/G": "0.5", "FG%": "40", "3FG%": "31", "FT%": "66", "GP": "29", "DRPG": "7.5", "ORPG": "2.0", "TOPG": "3.0", "PFPG": "2.8", "PTS": "469", "FGM": "173", "FGA": "428", "PPS": "1.1", "eFG%": "49", "3PM": "72", "3PA": "230", "FTM": "51", "FTA": "77", "2PM": "101", "2PA": "198", "2P%": "51", "OREB": "59", "DREB": "218", "REB": "277", "AST": "69", "STL": "47", "BLK": "14", "TO": "88", "PF": "82", "AST/TO": "0.78", "STL/TO": "0.53", "STL/PF": "0.57", "BLK/PF": "0.17", "CHG": "12", "DEFL": "67", "DD": "15"}, "id": 20, "jersey": "4", "height": 75},
+    {"name": "Ford Zickgraf", "position": "SG, SF", "season": "2024–25", "stats": {"P/G": "0.4", "Reb/G": "0.7", "Ast/G": "0.1", "Stl/G": "0.4", "Blk/G": "0.0", "FG%": "27", "3FG%": "0", "FT%": "0", "GP": "14", "DRPG": "0.4", "ORPG": "0.3", "TOPG": "0.3", "PFPG": "0.6", "PTS": "6", "FGM": "3", "FGA": "11", "PPS": "0.5", "eFG%": "27", "3PM": "0", "3PA": "2", "FTM": "0", "FTA": "2", "2PM": "3", "2PA": "9", "2P%": "33", "OREB": "4", "DREB": "6", "REB": "10", "AST": "1", "STL": "5", "BLK": "0", "TO": "4", "PF": "8", "AST/TO": "0.25", "STL/TO": "1.25", "STL/PF": "0.63", "BLK/PF": "0.00", "CHG": "0", "DEFL": "2"}, "id": 21, "jersey": "11", "height": 69},
+    {"name": "Noah Landin", "position": "SG, SF", "season": "2024–25", "stats": {"P/G": "2.3", "Reb/G": "1.4", "Ast/G": "1.0", "Stl/G": "0.8", "Blk/G": "0.1", "FG%": "37", "3FG%": "21", "FT%": "80", "GP": "29", "DRPG": "0.9", "ORPG": "0.5", "TOPG": "1.1", "PFPG": "1.3", "PTS": "68", "FGM": "29", "FGA": "78", "PPS": "0.9", "eFG%": "41", "3PM": "6", "3PA": "29", "FTM": "4", "FTA": "5", "2PM": "23", "2PA": "49", "2P%": "47", "OREB": "15", "DREB": "27", "REB": "42", "AST": "29", "STL": "23", "BLK": "4", "TO": "31", "PF": "39", "AST/TO": "0.94", "STL/TO": "0.74", "STL/PF": "0.59", "BLK/PF": "0.10", "CHG": "0", "DEFL": "35"}, "id": 22, "jersey": "12", "height": 71},
+    {"name": "Max Keller", "position": "SG, SF", "season": "2024–25", "stats": {"P/G": "12.2", "Reb/G": "3.8", "Ast/G": "2.7", "Stl/G": "0.7", "Blk/G": "0.2", "FG%": "49", "3FG%": "37", "FT%": "78", "GP": "29", "DRPG": "2.5", "ORPG": "1.3", "TOPG": "2.2", "PFPG": "2.2", "PTS": "354", "FGM": "132", "FGA": "271", "PPS": "1.3", "eFG%": "57", "3PM": "43", "3PA": "116", "FTM": "47", "FTA": "60", "2PM": "89", "2PA": "155", "2P%": "57", "OREB": "37", "DREB": "72", "REB": "109", "AST": "79", "STL": "19", "BLK": "5", "TO": "64", "PF": "65", "AST/TO": "1.23", "STL/TO": "0.30", "STL/PF": "0.29", "BLK/PF": "0.08", "CHG": "5", "DEFL": "35"}, "id": 10, "jersey": "14", "height": 75},
+    {"name": "Brodey Walker", "position": "SG, SF", "season": "2024–25", "stats": {"P/G": "0.6", "Reb/G": "0.4", "Ast/G": "0.1", "Stl/G": "0.3", "Blk/G": "0.0", "FG%": "17", "3FG%": "11", "FT%": "0", "GP": "9", "DRPG": "0.4", "ORPG": "0.0", "TOPG": "0.7", "PFPG": "0.3", "PTS": "5", "FGM": "2", "FGA": "12", "PPS": "0.4", "eFG%": "21", "3PM": "1", "3PA": "9", "FTM": "0", "FTA": "0", "2PM": "1", "2PA": "3", "2P%": "33", "OREB": "0", "DREB": "4", "REB": "4", "AST": "1", "STL": "3", "BLK": "0", "TO": "6", "PF": "3", "AST/TO": "0.17", "STL/TO": "0.50", "STL/PF": "1.00", "BLK/PF": "0.00", "CHG": "1", "DEFL": "4"}, "id": 23, "jersey": "15", "height": 70},
+    {"name": "Tobias Mcentee", "position": "SG, SF", "season": "2024–25", "stats": {"P/G": "0.2", "Reb/G": "0.4", "Ast/G": "0.0", "Stl/G": "0.1", "Blk/G": "0.0", "FG%": "20", "3FG%": "0", "FT%": "0", "GP": "9", "DRPG": "0.3", "ORPG": "0.1", "TOPG": "0.7", "PFPG": "0.7", "PTS": "2", "FGM": "1", "FGA": "5", "PPS": "0.4", "eFG%": "20", "3PM": "0", "3PA": "1", "FTM": "0", "FTA": "2", "2PM": "1", "2PA": "4", "2P%": "25", "OREB": "1", "DREB": "3", "REB": "4", "AST": "0", "STL": "1", "BLK": "0", "TO": "6", "PF": "6", "AST/TO": "0.00", "STL/TO": "0.17", "STL/PF": "0.17", "BLK/PF": "0.00", "CHG": "0", "DEFL": "0"}, "id": 24, "jersey": "21", "height": 73},
+    {"name": "Camden Champlin", "position": "SF", "season": "2024–25", "stats": {"P/G": "0.2", "Reb/G": "0.6", "Ast/G": "0.0", "Stl/G": "0.0", "Blk/G": "0.0", "FG%": "13", "3FG%": "0", "FT%": "0", "GP": "10", "DRPG": "0.4", "ORPG": "0.2", "TOPG": "0.1", "PFPG": "0.7", "PTS": "2", "FGM": "1", "FGA": "8", "PPS": "0.3", "eFG%": "13", "3PM": "0", "3PA": "0", "FTM": "0", "FTA": "0", "2PM": "1", "2PA": "8", "2P%": "13", "OREB": "2", "DREB": "4", "REB": "6", "AST": "0", "STL": "0", "BLK": "0", "TO": "1", "PF": "7", "AST/TO": "0.00", "STL/TO": "0.00", "STL/PF": "0.00", "BLK/PF": "0.00", "CHG": "0", "DEFL": "1"}, "id": 25, "jersey": "23", "height": 74},
+    {"name": "Gavin Woolstenhulme", "position": "SG, SF", "season": "2024–25", "stats": {"P/G": "1.0", "Reb/G": "0.5", "Ast/G": "0.0", "Stl/G": "0.0", "Blk/G": "0.0", "FG%": "33", "3FG%": "0", "FT%": "0", "GP": "2", "DRPG": "0.0", "ORPG": "0.5", "TOPG": "0.0", "PFPG": "1.0", "PTS": "2", "FGM": "1", "FGA": "3", "PPS": "0.7", "eFG%": "33", "3PM": "0", "3PA": "0", "FTM": "0", "FTA": "0", "2PM": "1", "2PA": "3", "2P%": "33", "OREB": "1", "DREB": "0", "REB": "1", "AST": "0", "STL": "0", "BLK": "0", "TO": "0", "PF": "2", "AST/TO": "0.00", "STL/TO": "0.00", "STL/PF": "0.00", "BLK/PF": "0.00", "CHG": "0", "DEFL": "0"}, "id": 26, "jersey": "33", "height": 73},
+    {"name": "Brenten Thueson", "position": "PF", "season": "2024–25", "stats": {"P/G": "4.8", "Reb/G": "3.3", "Ast/G": "0.0", "Stl/G": "0.0", "Blk/G": "0.0", "FG%": "75", "3FG%": "0", "FT%": "50", "GP": "4", "DRPG": "2.0", "ORPG": "1.3", "TOPG": "1.0", "PFPG": "1.5", "PTS": "19", "FGM": "9", "FGA": "12", "PPS": "1.6", "eFG%": "75", "3PM": "0", "3PA": "0", "FTM": "1", "FTA": "2", "2PM": "9", "2PA": "12", "2P%": "75", "OREB": "5", "DREB": "8", "REB": "13", "AST": "0", "STL": "0", "BLK": "0", "TO": "4", "PF": "6", "AST/TO": "0.00", "STL/TO": "0.00", "STL/PF": "0.00", "BLK/PF": "0.00", "CHG": "0", "DEFL": "0"}, "id": 19, "jersey": "34", "height": 73},
+];
+const historyRecords = [
+    ["2026–27", "3-0", "0-0", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=a5dadf08-21fb-4889-bd84-1d0c6816e29a", {"P/G": "71.7", "Reb/G": "27.3", "Ast/G": "12.7", "Stl/G": "11.7", "Blk/G": "2.7", "FG%": "44", "3FG%": "37", "FT%": "78", "GP": "3", "DRPG": "19.3", "ORPG": "8.0", "TOPG": "8.3", "PFPG": "19.7", "PTS": "215", "FGM": "66", "FGA": "151", "PPS": "1.4", "eFG%": "52", "3PM": "24", "3PA": "65", "FTM": "59", "FTA": "76", "2PM": "42", "2PA": "86", "2P%": "49", "OREB": "24", "DREB": "58", "REB": "82", "AST": "38", "STL": "35", "BLK": "8", "TO": "25", "PF": "59", "AST/TO": "1.52", "STL/TO": "1.40", "STL/PF": "0.59", "BLK/PF": "0.14", "CHG": "1", "DEFL": "45"}],
+    ["2025–26", "19-8", "11-3", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=ee7cf537-7394-4430-88ca-becaabda286c", {"P/G": "66.4", "Reb/G": "27.8", "Ast/G": "14.5", "Stl/G": "7.9", "Blk/G": "1.3", "FG%": "46", "3FG%": "34", "FT%": "71", "GP": "27", "DRPG": "19.6", "ORPG": "8.3", "TOPG": "14.9", "PFPG": "16.9", "PTS": "1792", "FGM": "670", "FGA": "1459", "PPS": "1.2", "eFG%": "54", "3PM": "222", "3PA": "649", "FTM": "225", "FTA": "315", "2PM": "448", "2PA": "810", "2P%": "55", "OREB": "223", "DREB": "528", "REB": "751", "AST": "391", "STL": "214", "BLK": "34", "TO": "403", "PF": "456", "AST/TO": "0.97", "STL/TO": "0.53", "STL/PF": "0.47", "BLK/PF": "0.08", "CHG": "19", "DEFL": "280", "DD": "1"}],
+    ["2024–25", "16-13", "8-6", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=20ea215d-54ce-4502-8305-748bdc872d49", {"P/G": "57.6", "Reb/G": "25.6", "Ast/G": "13.1", "Stl/G": "8.1", "Blk/G": "1.2", "FG%": "43", "3FG%": "31", "FT%": "67", "GP": "29", "DRPG": "17.5", "ORPG": "8.1", "TOPG": "14.0", "PFPG": "13.7", "PTS": "1671", "FGM": "637", "FGA": "1493", "PPS": "1.1", "eFG%": "50", "3PM": "210", "3PA": "684", "FTM": "187", "FTA": "281", "2PM": "427", "2PA": "809", "2P%": "53", "OREB": "235", "DREB": "507", "REB": "742", "AST": "379", "STL": "235", "BLK": "36", "TO": "406", "PF": "396", "AST/TO": "0.93", "STL/TO": "0.58", "STL/PF": "0.59", "BLK/PF": "0.09", "CHG": "42", "DEFL": "320", "DD": "15"}],
+    ["2023–24", "10-14", "5-7", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=66ece839-d183-4227-9807-2e33d599d076", {}],
+    ["2022–23", "14-9", "9-3", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=77be7c75-cdf9-483d-867f-ea2af557e731", {}],
+    ["2021–22", "6-15", "4-10", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=d2d0ec1a-dffa-4d23-a1e2-8c8510e858ba", {}],
+    ["2020–21", "18-6", "11-4", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=8f5a3f82-d7d8-4f76-a137-3c884eae5b54", {}],
+    ["2019–20", "6-18", "3-13", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=dda64431-2648-4256-9dd3-2e626fa044dd", {}],
+    ["2018–19", "19-6", "15-5", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=e7097e2b-5b73-4259-b3b5-79244bd0f71e", {}],
+    ["2017–18", "3-15", "2-12", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=72f8d786-6d4e-44dc-b11e-97ebba2ed43d", {}],
+    ["2016–17", "3-17", "2-15", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=5f66328c-ed6b-4899-9d0d-3df9995e1b7b", {}],
+    ["2015–16", "0-8", "0-5", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=6da42435-84c3-4200-8e1d-9f7403344b2e", {}],
+    ["2014–15", "0-23", "0-7", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=4846da9f-66fa-49e9-a3d1-15f04ca7ecc4", {}],
+    ["2013–14", "5-17", "4-13", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=68412f9a-7900-4e5d-9239-7ebae2cf32dc", {}],
+    ["2012–13", "11-11", "8-11", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=8f3d7615-5396-400f-a736-d120db2726b4", {}],
+    ["2011–12", "10-12", "8-10", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=67fccc32-381d-49f5-9f6d-a85ab14533b1", {}],
+    ["2010–11", "3-18", "2-13", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=09200a30-6be4-4e87-b709-1caf1bd8617a", {}],
+    ["2009–10", "2-19", "2-14", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=61c3c85c-e2fb-45d7-841a-0573891bad91", {}],
+    ["2008–09", "7-17", "4-11", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=08e31156-1f2d-4c08-b687-afb41d9f9601", {}],
+    ["2007–08", "7-16", "7-10", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=2e9fa1c8-b65d-439e-a076-feeeb92dac17", {}],
+    ["2006–07", "3-18", "1-14", "https://www.maxpreps.com/print/team_stats.aspx?admin=0&bygame=0&league=0&print=1&schoolid=98a8c840-8fb8-4a51-a08f-df4993374325&ssid=a00a56fa-aab7-4640-8640-53e948da806a", {}],
+];
+const conferenceOpponents = [
+    ['Nampa', 55], ['Skyview', 65], ['Vallivue', 64], ['Emmett', 52],
+    ['Bishop Kelly', 71], ['Caldwell', 56], ['Middleton', 67]
+];
+const nonConferenceOpponents = [
+    ['Owyhee', 73], ['Eagle', 69], ['Boise', 63],
+    ['Capital', 61], ['Homedale', 57], ['Weiser', 55]
+];
+const schedule = [
+    ...nonConferenceOpponents.slice(0, 3),
+    ...conferenceOpponents,
+    ...nonConferenceOpponents.slice(3),
+    ...[...conferenceOpponents].reverse()
+];
+const statNames = { 'P/G': 'PPG', 'Reb/G': 'RPG', 'Ast/G': 'APG', 'Stl/G': 'SPG', 'Blk/G': 'BPG', 'FG%': 'FG%', '3FG%': '3P%', 'FT%': 'FT%' };
+const $ = id => document.getElementById(id);
+const draft = [];
+const games = [];
+const positions = [
+    { code: 'PG', name: 'Point guard', tags: ['PG', 'G'] },
+    { code: 'SG', name: 'Shooting guard', tags: ['SG', 'G'] },
+    { code: 'SF', name: 'Small forward', tags: ['SF', 'W', 'F'] },
+    { code: 'PF', name: 'Power forward', tags: ['PF', 'F', 'W'] },
+    { code: 'C', name: 'Center', tags: ['C', 'P'] }
+];
+const draftSize = positions.length;
+const coaches = [
+    { name: 'Blaine Wright', points: 4 },
+    { name: 'Tennison Tripple', points: 2 },
+    { name: 'Trevor Morris', points: 0 },
+    { name: 'Dominik Fear', points: -2 }
+];
+let coach = null;
+const draftPool = new Map();
+for (const player of players) {
+    if (player.name.startsWith('Player #')) continue;
+    const previous = draftPool.get(player.id);
+    if (!previous || player.preferredDraftSeason ||
+        (!previous.preferredDraftSeason && Number(player.stats.GP || 0) > Number(previous.stats.GP || 0))) {
+        draftPool.set(player.id, player);
+    }
+}
+let offers = [];
+let respinUsed = false;
+let roundDraws;
+const positionPools = positions.map(({ tags }, index) =>
+    [...draftPool.values()].filter(player => player.position
+        ? player.position.split(/,\s*/).some(tag => tags.includes(tag))
+        : player.id % draftSize === index)
+);
+const value = (player, stat, fallback) => Number(player.stats[stat] ?? fallback);
+
+function formatHeight(height) {
+    return height ? `${Math.floor(height / 12)}′${height % 12}″` : 'Height unlisted';
+}
+
+function heightAdjustment(lineup) {
+    const averageHeight = lineup.reduce((sum, player) => sum + (player.height ?? 72), 0) / lineup.length;
+    return Math.max(-4, Math.min(4, (averageHeight - 72) * .65));
+}
+
+function prepareRoundDraws() {
+    const reserved = new Set();
+    const draws = [];
+    // Fill the more constrained positions first so each round has four distinct offers.
+    for (const code of ['C', 'PF', 'PG', 'SF', 'SG']) {
+        const round = positions.findIndex(position => position.code === code);
+        const candidates = positionPools[round].filter(player => !reserved.has(player.id));
+        draws[round] = Array.from({ length: 4 }, () => {
+            const tickets = candidates.flatMap(player =>
+                code === 'C' && player.name === 'Jaylen Alexander'
+                    ? [player]
+                    : [player, player, player, player]
+            );
+            const selected = tickets[Math.floor(Math.random() * tickets.length)];
+            candidates.splice(candidates.indexOf(selected), 1);
+            reserved.add(selected.id);
+            return selected;
+        });
+    }
+    return draws;
+}
+
+function spinPlayers(start = 0) {
+    offers = roundDraws[draft.length].slice(start, start + 2);
+}
+
+function statDetails(stats) {
+    const entries = Object.entries(stats);
+    return entries.length
+        ? '<details><summary>Full stat line</summary><div class="stats">' +
+          entries.map(([label, number]) => `<span><strong>${number}</strong>${label}</span>`).join('') +
+          '</div></details>'
+        : '—';
+}
+
+function renderDraft() {
+    const round = draft.length;
+    const position = positions[round];
+    $('round').textContent = position ? `Pick ${round + 1} of ${draftSize} · ${position.name}` : coach ? 'Draft complete' : 'Coach round';
+    if (!position) {
+        $('pool').innerHTML = coach
+            ? '<p>Your lineup and coach are ready. Simulate the season to see your record.</p>'
+            : '<button type="button" class="primary" data-spin>Spin for a coach</button>';
+    } else if (!offers.length) {
+        $('pool').innerHTML = `<button type="button" class="primary" data-spin>Spin for ${position.name.toLowerCase()}</button>`;
+    } else {
+        $('pool').innerHTML = offers.map((player, index) => `
+        <article class="card">
+            <h3>${player.name}</h3>
+            <p class="muted">${[player.season, player.position || 'Game-assigned position: ' + position.code, formatHeight(player.height), player.stats.GP ? player.stats.GP + ' GP' : Object.keys(player.stats).length ? '' : 'Stats unavailable'].filter(Boolean).join(' · ')}</p>
+            <div class="stats">${Object.entries(statNames).map(([key, label]) =>
+                `<span><strong>${player.stats[key] ?? '—'}${player.fictionalStats?.includes(key) ? '*' : ''}</strong>${label}</span>`).join('')}</div>
+            ${player.note ? `<p>${player.note}</p>` : ''}
+            ${player.fictionalStats ? '<p class="muted">* Fictional game stats</p>' : ''}
+            ${player.source ? `<p><a href="${player.source}">Player source</a>${player.awardSource ? ` · <a href="${player.awardSource}">Conference award</a>` : ''}</p>` : ''}
+            ${player.stats.GP ? statDetails(player.stats) : ''}
+            <button type="button" data-pick="${index}" aria-label="Draft ${player.name}">Draft player</button>
+        </article>`).join('');
+    }
+    $('lineup').innerHTML = Array.from({ length: draftSize }, (_, index) => {
+        const player = draft[index];
+        return player
+            ? `<li><div><strong>${player.name}</strong><small>${positions[index].code} · ${player.season || 'Season unknown'} · ${formatHeight(player.height)}</small></div></li>`
+            : `<li class="muted">${positions[index].code} · Open</li>`;
+    }).join('');
+    $('draft-progress').textContent = `${round}/${draftSize} drafted`;
+    $('coach').textContent = coach ? `Coach: ${coach.name}` : 'Coach: open';
+    $('respin').hidden = respinUsed || games.length > 0 || (!offers.length && !coach);
+    $('respin').textContent = position ? 'Free respin' : 'Free coach respin';
+}
+
+function renderSeason() {
+    const wins = games.filter(game => game.ours > game.theirs).length;
+    $('record').textContent = `${wins}–${games.length - wins}`;
+    $('status').textContent = !games.length
+        ? '20 games scheduled'
+        : wins === schedule.length ? 'Perfect season!' : 'Season complete';
+    $('simulate').disabled = draft.length !== draftSize || !coach || games.length > 0;
+    $('results').hidden = games.length === 0;
+    $('scores').innerHTML = games.map((game, index) => {
+        const win = game.ours > game.theirs;
+        return `<tr><td>${index + 1}</td><td>${game.name}</td><td>${game.ours}–${game.theirs}</td><td class="${win ? 'win' : 'loss'}">${win ? 'Win' : 'Loss'}</td></tr>`;
+    }).join('');
+}
+
+function lineupProductionPenalty(lineup) {
+    return lineup.reduce((penalty, player) => {
+        const production = value(player, 'P/G', 5) + value(player, 'Reb/G', 2.5) * .65 +
+            value(player, 'Ast/G', 1.2) * 1.1 + value(player, 'Stl/G', .65) +
+            value(player, 'Blk/G', .25) * 1.2;
+        return penalty + Math.max(0, 8 - production) * .85;
+    }, 0);
+}
+
+function playGame() {
+    if (draft.length !== draftSize || !coach || games.length === schedule.length) return;
+    const [name, strength] = schedule[games.length];
+    const average = (stat, fallback) => draft.reduce((sum, p) => sum + value(p, stat, fallback), 0) / 5;
+    const hasGuard = draft.some(p => /\b(?:PG|SG|G)\b/.test(p.position));
+    const hasPost = draft.some(p => /\b(?:P|C|PF|F)\b/.test(p.position));
+    const offense = 49 + average('P/G', 5) * 1.45 + average('Ast/G', 1.2) * 1.1 + (hasGuard ? 2 : -2);
+    const defense = average('Reb/G', 2.5) * .85 + average('Blk/G', .25) * 1.3 +
+        average('Stl/G', .65) * 1.05 + (hasPost ? 1.5 : 0) + heightAdjustment(draft);
+    const noise = () => (Math.random() + Math.random() - 1) * 12;
+    const ours = Math.round(offense - lineupProductionPenalty(draft) + coach.points + noise());
+    let theirs = Math.round(strength - defense + noise());
+    if (ours === theirs) theirs += Math.random() < .5 ? 1 : -1;
+    games.push({ name, ours, theirs });
+}
+
+$('pool').addEventListener('click', event => {
+    const button = event.target.closest('[data-spin], [data-pick]');
+    if (!button) return;
+    if (button.hasAttribute('data-spin')) {
+        if (draft.length === draftSize) {
+            if (coach) return;
+            coach = coaches[Math.floor(Math.random() * coaches.length)];
+        } else {
+            if (offers.length) return;
+            spinPlayers();
+        }
+    } else {
+        const player = offers[Number(button.dataset.pick)];
+        if (!player) return;
+        draft.push(player);
+        offers = [];
+    }
+    renderDraft();
+    renderSeason();
+    const next = $('pool').querySelector('button');
+    (next || $('simulate')).focus();
+});
+$('respin').addEventListener('click', () => {
+    if ($('respin').hidden) return;
+    respinUsed = true;
+    if (coach) {
+        const alternatives = coaches.filter(option => option !== coach);
+        coach = alternatives[Math.floor(Math.random() * alternatives.length)];
+    } else {
+        spinPlayers(2);
+    }
+    renderDraft();
+    ($('pool').querySelector('button') || $('simulate')).focus();
+});
+
+$('season-reveal').addEventListener('close', () => $('results').focus());
+
+$('simulate').addEventListener('click', () => {
+    if (draft.length !== draftSize || !coach || games.length) return;
+    while (games.length < schedule.length) playGame();
+    renderDraft();
+    renderSeason();
+    const wins = games.filter(game => game.ours > game.theirs).length;
+    $('reveal-record').textContent = $('record').textContent;
+    $('reveal-message').textContent = wins === schedule.length
+        ? 'Perfect season! Your Wildcats ran the table.'
+        : wins >= 16 ? 'That’s a strong season. Take another shot at 20–0!'
+        : 'Keep building, Wildcats. A fresh draft is another shot at 20–0.';
+    $('season-reveal').showModal();
+});
+$('reset').addEventListener('click', () => {
+    draft.length = 0;
+    games.length = 0;
+    coach = null;
+    offers = [];
+    respinUsed = false;
+    roundDraws = prepareRoundDraws();
+    renderDraft();
+    renderSeason();
+    $('pool').querySelector('button').focus();
+});
+
+$('roster-list').textContent = 'Draft pool (' + draftPool.size + '): ' +
+    [...draftPool.values()].map(player => player.name).sort((a, b) => a.localeCompare(b)).join(', ');
+
+for (const [season, overall, conference, source, totals] of historyRecords) {
+    const count = players.filter(player => player.season === season && player.stats.GP).length;
+    $('history').insertAdjacentHTML('beforeend', `<tr><th scope="row">${season}</th><td>${overall}</td><td>${conference}</td><td>${count ? `<a href="${source}">${count} player seasons</a>` : '—'}</td><td>${statDetails(totals)}</td></tr>`);
+}
+roundDraws = prepareRoundDraws();
+renderDraft();
+renderSeason();
+</script>
+</body>
+</html>
